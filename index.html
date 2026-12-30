@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFC20E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Gestão de Peças</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peças">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--y:#FFC20E;--y2:#FFD54A;--k:#111;--k2:#1d1d1d;--g:#6b6b6b;--g2:#e9e9e9;--bg:#f4f4f4;--ok:#1f9d55;--okbg:#e7f6ec;--warn:#c77700;--warnbg:#fff3d6;--err:#d32f2f;--errbg:#fdeaea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2a2a2a;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--k)}
+#app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;overflow-x:hidden}
+.screen{display:none;min-height:100vh;padding-bottom:24px}
+.screen.on{display:block}
+header.bar{position:sticky;top:0;z-index:5;background:var(--y);height:56px;display:flex;align-items:center;padding:0 8px;padding-top:env(safe-area-inset-top)}
+header.bar h1{flex:1;text-align:center;font-size:18px;margin:0;font-weight:700}
+.ib{width:40px;height:40px;border:0;background:transparent;display:grid;place-items:center;border-radius:10px;cursor:pointer}
+.ib:active{background:rgba(0,0,0,.08)}
+.ib svg{width:24px;height:24px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.3px}
+.wrap{padding:14px}
+/* home */
+.hero{background:linear-gradient(135deg,#3b3b3b 0%,#151515 60%),#222;color:#fff;padding:26px 18px 34px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;bottom:-60px;width:220px;height:220px;border:28px solid rgba(255,194,14,.18);border-radius:50%}
+.hero h2{margin:0 0 4px;font-size:26px}
+.hero p{margin:0;opacity:.85;font-size:14px}
+.hero .op{margin-top:12px;font-size:12px;opacity:.75}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;margin-top:-18px;position:relative;z-index:1}
+.tile{background:#fff;border:0;border-radius:14px;min-height:106px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer;color:var(--k);text-align:center;padding:10px;position:relative}
+.tile svg{width:34px;height:34px}
+.tile.pri{background:var(--y)}
+.tile:active{transform:scale(.98)}
+.tile .bdg{position:absolute;top:8px;right:8px;background:var(--err);color:#fff;font-size:11px;border-radius:10px;padding:2px 7px}
+/* cards & fields */
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--g2)}
+.row:last-child{border-bottom:0}
+.row svg{width:22px;height:22px;flex:none;color:#444}
+.lbl{font-size:12px;color:var(--g)}
+.val{font-size:15px;font-weight:700;word-break:break-all}
+.banner{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;font-weight:700;margin-bottom:12px}
+.banner svg{width:26px;height:26px;flex:none}
+.b-ok{background:var(--okbg);color:#145c33}.b-warn{background:var(--warnbg);color:#7a4a00}.b-err{background:var(--errbg);color:#8a1c1c}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.y{background:var(--y);color:var(--k)}.btn.k{background:var(--k);color:#fff}.btn.w{background:#fff;color:var(--k);border:1px solid #ccc}
+.btn:disabled{opacity:.5}
+.btn:active{filter:brightness(.95)}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+label.f i{color:var(--err);font-style:normal}
+input.in,select.in{width:100%;padding:12px;border:1px solid #c9c9c9;border-radius:9px;font-size:16px;background:#fff;color:var(--k)}
+input.in:focus,select.in:focus{outline:2px solid var(--y);border-color:var(--y)}
+input.ro{background:#efefef;border-color:#e2e2e2}
+.inrow{display:flex;gap:8px}.inrow .in{flex:1}
+.sq{width:48px;height:48px;border-radius:9px;border:0;background:var(--y);display:grid;place-items:center;cursor:pointer;flex:none}
+.sq svg{width:24px;height:24px}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d3d3d3;border-radius:10px;padding:0 12px;margin-bottom:10px}
+.search input{border:0;outline:0;flex:1;padding:12px 0;font-size:15px;background:transparent}
+.search svg{width:18px;height:18px;color:#777}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{border:0;background:#e6e6e6;padding:8px 14px;border-radius:18px;font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--k)}
+.chip.on{background:var(--y)}
+.li{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--g2);cursor:pointer;background:#fff}
+.li:last-child{border-bottom:0}
+.li .m{flex:1;min-width:0}
+.li .t{font-weight:800;font-size:15px}
+.li .s{font-size:13px;color:#555;margin-top:2px}
+.chev{width:18px;height:18px;color:#999;flex:none}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tg-ok{background:#d9f2e1;color:#14643a}.tg-y{background:#ffe9a8;color:#6d4b00}.tg-g{background:#eee;color:#555}.tg-r{background:#fbd5d5;color:#8a1c1c}
+.prog{height:8px;background:#e5e5e5;border-radius:5px;overflow:hidden;margin-top:8px;flex:1}
+.prog b{display:block;height:100%;background:var(--y);border-radius:5px}
+.prog b.full{background:var(--ok)}
+.pr{display:flex;align-items:center;gap:10px}.pr span{font-size:13px;font-weight:700;width:38px;text-align:right;margin-top:8px}
+.empty{text-align:center;color:#777;padding:30px 10px;font-size:14px}
+/* scanner */
+#s-scan{background:#000;color:#fff}
+#s-scan header.bar{background:var(--y);color:var(--k)}
+.scanbox{position:relative;height:calc(100vh - 56px - 110px);min-height:360px;overflow:hidden;background:#111}
+.scanbox video,.scanbox img.prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanhint{position:absolute;top:0;left:0;right:0;text-align:center;padding:14px;font-weight:600;font-size:14px;background:linear-gradient(#000c,#0000);z-index:2}
+.frame{position:absolute;left:50%;top:50%;width:72%;max-width:300px;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;box-shadow:0 0 0 2000px rgba(0,0,0,.35);border-radius:12px}
+.frame i{position:absolute;width:40px;height:40px;border:5px solid var(--y)}
+.frame i:nth-child(1){top:-3px;left:-3px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.frame i:nth-child(2){top:-3px;right:-3px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.frame i:nth-child(3){bottom:-3px;left:-3px;border-right:0;border-top:0;border-radius:0 0 0 12px}
+.frame i:nth-child(4){bottom:-3px;right:-3px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.laser{position:absolute;left:8%;right:8%;height:2px;background:var(--y);box-shadow:0 0 10px var(--y);animation:las 2s ease-in-out infinite}
+@keyframes las{0%,100%{top:10%}50%{top:90%}}
+.scanmsg{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:rgba(0,0,0,.75);border-radius:10px;padding:10px 12px;font-size:13px;display:none}
+.scanbar{height:110px;display:flex;align-items:center;justify-content:space-around;background:#000}
+.cbtn{width:52px;height:52px;border-radius:50%;border:0;background:#2a2a2a;color:#fff;display:grid;place-items:center;cursor:pointer}
+.cbtn svg{width:24px;height:24px}
+.cbtn.big{width:72px;height:72px;background:var(--y);color:var(--k);box-shadow:0 0 0 5px rgba(255,194,14,.3)}
+.cbtn.big svg{width:32px;height:32px}
+.cbtn.on{background:var(--y);color:var(--k)}
+.manual{color:var(--y);background:none;border:0;font-size:13px;text-decoration:underline;cursor:pointer}
+/* success */
+#s-ok{background:radial-gradient(circle at 50% 30%,#3a3a3a,#111 70%);color:#fff;text-align:center}
+.okc{width:96px;height:96px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:60px auto 22px;box-shadow:0 0 0 10px rgba(31,157,85,.2)}
+.okc svg{width:56px;height:56px;color:#fff}
+#s-ok h2{font-size:26px;margin:0 0 10px}
+#s-ok p{opacity:.9;line-height:1.5;margin:0 20px 30px}
+/* conferir */
+.itm{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--g2)}
+.itm:last-child{border-bottom:0}
+.itm .m{flex:1;min-width:0}
+.itm .t{font-weight:800}.itm .s{font-size:12px;color:#555}
+.stp{display:flex;align-items:center;gap:6px}
+.stp .pv{font-size:12px;color:#555;text-align:right;min-width:48px}
+.stp input{width:54px;text-align:center;padding:8px 4px;border:1px solid #c9c9c9;border-radius:8px;font-size:16px;font-weight:700}
+.dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none}
+.dot svg{width:15px;height:15px;color:#fff}
+.dot.ok{background:var(--ok)}.dot.wa{background:var(--warn)}.dot.no{background:#cfcfcf}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sub{font-size:13px;color:#555;margin-top:4px;display:flex;justify-content:space-between}
+/* history */
+.mv{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--g2);background:#fff}
+.mv:last-child{border-bottom:0}
+.arr{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+.arr svg{width:18px;height:18px}
+.arr.in{background:#d9f2e1;color:var(--ok)}.arr.out{background:#fbd5d5;color:var(--err)}
+.mv .m{flex:1;min-width:0}
+.mv .t{font-weight:800;font-size:14px}.mv .t.in{color:var(--ok)}.mv .t.out{color:var(--err)}
+.mv .d{font-size:12px;color:#666;float:right;font-weight:400}
+.mv .s{font-size:13px;margin-top:2px}.mv .u{font-size:11px;color:#888;margin-top:2px}
+/* kpis */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:12px;padding:14px 10px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.kpi svg{width:30px;height:30px}
+.kpi .l{font-size:13px;margin-top:4px}
+.kpi .v{font-size:28px;font-weight:800;margin-top:2px}
+.alert{display:flex;align-items:center;gap:10px;background:var(--warnbg);border-radius:12px;padding:12px 14px;margin-bottom:12px;cursor:pointer;border:1px solid #f3d27a}
+.alert svg{width:24px;height:24px;color:var(--warn);flex:none}
+.chart{display:flex;align-items:flex-end;gap:3px;height:140px;padding:10px 4px 0;border-bottom:1px solid #ddd}
+.chart .c{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:3px}
+.chart .c i{display:block;width:100%}
+.chart .c i.e{background:var(--y)}.chart .c i.s{background:var(--k)}
+.legend{display:flex;gap:14px;font-size:12px;margin-top:8px;color:#444}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:#777;margin-top:4px}
+/* drawer, modal, toast */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:none}
+.ov.on{display:block}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:84%;max-width:340px;background:#fff;z-index:21;transform:translateX(-105%);transition:.25s;overflow-y:auto}
+.drawer.on{transform:none}
+.drawer .dh{background:var(--k);color:#fff;padding:22px 18px}
+.drawer .dh small{color:var(--y)}
+.dl{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--g2);cursor:pointer;font-weight:600;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font-size:15px;color:var(--k)}
+.dl svg{width:22px;height:22px}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;z-index:22;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;transform:translateY(105%);transition:.25s}
+.sheet.on{transform:none}
+.sheet h3{margin:0 0 6px;font-size:18px}
+.grab{width:40px;height:5px;background:#ddd;border-radius:3px;margin:-6px auto 12px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:var(--k);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;z-index:30;transition:.25s;max-width:90%;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--err)}
+.note{font-size:12px;color:#666;line-height:1.45}
+.sec{font-weight:800;font-size:14px;margin:4px 2px 8px}
+@media (min-width:500px){#app{box-shadow:0 0 30px rgba(0,0,0,.4)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<section class="screen on" id="s-home">
+  <header class="bar">
+    <button class="ib" id="btnMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <h1>Gestão de Peças</h1>
+    <div style="width:40px"></div>
+  </header>
+  <div class="hero">
+    <h2>Gestão de Peças</h2>
+    <p>Recebimento, estoque e entrega</p>
+    <div class="op" id="opLbl"></div>
+  </div>
+  <div class="grid">
+    <button class="tile pri" data-go="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/><rect x="8" y="7" width="8" height="10" rx="1"/></svg>Receber<br>Pacote</button>
+    <button class="tile" data-go="pend"><span class="bdg" id="bdgConf" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>Conferir<br>Materiais</button>
+    <button class="tile" data-go="deliver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Entregar<br>Peças</button>
+    <button class="tile" data-go="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12l-4 2v4l4 2 4-2v-4zM17 12l-4 2v4l4 2 4-2v-4zM12 3L8 5v4l4 2 4-2V5z"/></svg>Estoque</button>
+    <button class="tile" data-go="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M14 3l5 5h-5z"/><circle cx="16" cy="16" r="3.2"/><path d="M18.4 18.4L21 21"/></svg>Consultar OS/<br>Volumes</button>
+    <button class="tile" data-go="kpi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16M6 16v-4M10 16V8M14 16v-6M18 16V5"/></svg>Indicadores</button>
+  </div>
+  <div class="wrap" style="padding-top:0"><button class="btn w" data-go="hist" style="margin-top:0">Histórico de Movimentações</button></div>
+</section>
+
+<!-- SCANNER -->
+<section class="screen" id="s-scan">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="scanTitle">Receber Pacote</h1><div style="width:40px"></div></header>
+  <div class="scanbox" id="scanBox">
+    <video id="vid" playsinline muted autoplay></video>
+    <div class="scanhint" id="scanHint">Leia o QR Code da etiqueta do volume</div>
+    <div class="frame"><i></i><i></i><i></i><i></i><div class="laser"></div></div>
+    <div class="scanmsg" id="scanMsg"></div>
+  </div>
+  <div class="scanbar">
+    <button class="cbtn" id="btnTorch" aria-label="Lanterna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3h10v4l-3 4v10h-4V11L7 7z"/><path d="M12 14v2"/></svg></button>
+    <button class="cbtn big" id="btnShot" aria-label="Ler agora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v4M7 13v4h4"/></svg></button>
+    <button class="cbtn" id="btnGal" aria-label="Ler de foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
+  </div>
+  <div style="text-align:center;padding:0 0 18px;background:#000"><button class="manual" id="btnManual">Digitar código manualmente</button></div>
+  <input type="file" id="fileImg" accept="image/*" hidden>
+</section>
+
+<!-- RECEBIMENTO -->
+<section class="screen" id="s-rec">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Recebimento do Volume</h1><div style="width:40px"></div></header>
+  <div class="wrap" id="recBody"></div>
+</section>
+
+<!-- SUCESSO -->
+<section class="screen" id="s-ok">
+  <header class="bar" style="background:transparent"><button class="ib" data-home style="color:#fff" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></header>
+  <div class="okc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2>Volume Recebido!</h2>
+  <p id="okTxt"></p>
+  <div class="wrap"><button class="btn y" id="btnGoConf">Conferir Materiais</button><button class="btn w" data-home>Voltar ao Início</button><button class="btn k" data-go="scan">Receber outro volume</button></div>
+</section>
+
+<!-- PENDENTES CONFERÊNCIA -->
+<section class="screen" id="s-pend">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Conferir Materiais</h1><div style="width:40px"></div></header>
+  <div class="wrap"><div class="sec">Volumes recebidos aguardando conferência</div><div class="card" id="pendList"></div></div>
+</section>
+
+<!-- CONFERIR -->
+<section class="screen" id="s-conf">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Conferir Materiais</h1><div style="width:40px"></div></header>
+  <div class="wrap" id="confBody"></div>
+</section>
+
+<!-- OS -->
+<section class="screen" id="s-os">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Consultar – OS / Volumes</h1><div style="width:40px"></div></header>
+  <div class="wrap">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="osQ" placeholder="Buscar por OS, Reserva ou Volume"></div>
+    <div class="chips" id="osChips"><button class="chip on" data-f="all">Todas</button><button class="chip" data-f="Aguardando">Aguardando</button><button class="chip" data-f="Parcial">Parcial</button><button class="chip" data-f="Concluída">Concluída</button></div>
+    <div class="card" id="osList"></div>
+  </div>
+</section>
+
+<!-- ESTOQUE -->
+<section class="screen" id="s-stock">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Estoque</h1><button class="ib" id="btnAddPart" aria-label="Nova peça"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></header>
+  <div class="wrap">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="stQ" placeholder="Buscar por código ou descrição"></div>
+    <div class="chips" id="stChips"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="crit">Crítico</button></div>
+    <div class="card" id="stList"></div>
+  </div>
+</section>
+
+<!-- ENTREGAR -->
+<section class="screen" id="s-deliver">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Entregar Peças</h1><div style="width:40px"></div></header>
+  <form class="wrap" id="dlvForm" autocomplete="off">
+    <label class="f" for="dPn">Código da Peça <i>*</i></label>
+    <div class="inrow"><input class="in" id="dPn" list="pnList" placeholder="Ex.: 3268116.000"><button type="button" class="sq" id="dScan" aria-label="Ler QR da peça"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/></svg></button></div>
+    <datalist id="pnList"></datalist>
+    <label class="f">Descrição</label><input class="in ro" id="dDesc" readonly tabindex="-1">
+    <label class="f">Saldo Atual</label><input class="in ro" id="dSaldo" readonly tabindex="-1">
+    <label class="f" for="dQtd">Quantidade <i>*</i></label><input class="in" id="dQtd" type="number" inputmode="numeric" min="1" step="1" value="1">
+    <label class="f" for="dTec">Técnico / Recebedor <i>*</i></label><input class="in" id="dTec" list="tecList"><datalist id="tecList"></datalist>
+    <label class="f" for="dEq">Equipamento <i>*</i></label><input class="in" id="dEq" list="eqList" placeholder="Ex.: 794-AC-123"><datalist id="eqList"></datalist>
+    <label class="f" for="dOs">Ordem de Serviço <i>*</i></label><input class="in" id="dOs" list="osDl"><datalist id="osDl"></datalist>
+    <button class="btn y" type="submit" style="margin-top:20px">Confirmar Entrega</button>
+  </form>
+</section>
+
+<!-- HISTÓRICO -->
+<section class="screen" id="s-hist">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Histórico de Movimentações</h1><div style="width:40px"></div></header>
+  <div class="wrap">
+    <div class="chips" id="hChips"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="Entrada">Entrada</button><button class="chip" data-f="Saída">Saída</button></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hQ" placeholder="Buscar por peça, OS, volume ou usuário"></div>
+    <div class="card" id="hList"></div>
+  </div>
+</section>
+
+<!-- INDICADORES -->
+<section class="screen" id="s-kpi">
+  <header class="bar"><button class="ib back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Indicadores</h1><div style="width:40px"></div></header>
+  <div class="wrap">
+    <label class="f" style="margin-top:0">Período</label>
+    <select class="in" id="kPer" style="margin-bottom:12px"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Todo o histórico</option></select>
+    <div class="kpis" id="kpis"></div>
+    <div class="alert" id="kAlert"></div>
+    <div class="card" style="padding:14px"><div class="sec" style="margin:0">Movimentações por dia</div><div class="chart" id="kChart"></div><div class="axis" id="kAxis"></div><div class="legend"><span><b style="background:var(--y)"></b>Entradas</span><span><b style="background:var(--k)"></b>Saídas</span></div></div>
+  </div>
+</section>
+
+<!-- DRAWER / SHEET / TOAST -->
+<div class="ov" id="ov"></div>
+<nav class="drawer" id="drawer">
+  <div class="dh"><div class="brand" style="color:#fff">Gestão de Peças</div><small id="drOp"></small></div>
+  <button class="dl" id="mOp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Operador do dispositivo</button>
+  <button class="dl" data-go="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Histórico de movimentações</button>
+  <button class="dl" id="mCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Exportar movimentações (CSV)</button>
+  <button class="dl" id="mCsvSt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Exportar estoque (CSV)</button>
+  <button class="dl" id="mBak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/></svg>Backup completo (JSON)</button>
+  <button class="dl" id="mImp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></svg>Importar backup (JSON)</button>
+  <button class="dl" id="mDemo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>Restaurar dados de demonstração</button>
+  <button class="dl" id="mClr" style="color:var(--err)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Zerar base (iniciar uso real)</button>
+  <div class="note" style="padding:14px 18px">Os dados ficam salvos neste aparelho/navegador. Use o backup JSON para transferir ou consolidar.</div>
+  <input type="file" id="impFile" accept="application/json,.json" hidden>
+</nav>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="toast"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='gestaoPecas_v1';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function now(){return new Date().toISOString()}
+function fmt(ts){var d=new Date(ts);function p(n){return String(n).padStart(2,'0')}return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function pad3(n){return String(n).padStart(3,'0')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0}
+
+/* ---------- ICONS ---------- */
+var IC={
+ chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ bang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 6v8M12 18v.5"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+ qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3M14 21h1"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5" stroke-linecap="round"/></svg>',
+ code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8"/></svg>',
+ os:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+ res:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+ truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15l3-3 3 3 4-4"/></svg>',
+ part:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="width:26px;height:26px;color:#333"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg>',
+ kOs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+ kVol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 12l-4 2v4l4 2 4-2v-4zM17 12l-4 2v4l4 2 4-2v-4zM12 3L8 5v4l4 2 4-2V5z"/></svg>',
+ kIn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>',
+ kOut:'<svg viewBox="0 0 24 24" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>'
+};
+
+/* ---------- DATA ---------- */
+var db;
+function demo(){
+ var d=new Date(),t=function(daysAgo,h,m){var x=new Date(d);x.setDate(x.getDate()-daysAgo);x.setHours(h,m||0,0,0);return x.toISOString()};
+ var o={demo:true,operator:'',os:{},stock:{},movs:[],seq:1};
+ o.stock={
+  '5854562.000':{desc:'BOMBA',saldo:5,min:2,un:'UN'},
+  '5K9090.000':{desc:'ANEL',saldo:12,min:5,un:'UN'},
+  '7M8485.000':{desc:'ANEL',saldo:8,min:5,un:'UN'},
+  '3268116.000':{desc:'FUSIVEL',saldo:15,min:10,un:'UN'},
+  '1R0750':{desc:'FILTRO COMBUSTIVEL',saldo:2,min:6,un:'UN'},
+  '1R1808':{desc:'FILTRO OLEO',saldo:3,min:8,un:'UN'},
+  '326-1643':{desc:'FILTRO AR',saldo:1,min:4,un:'UN'},
+  '9X7564':{desc:'VEDACAO',saldo:0,min:3,un:'UN'},
+  '6V8188':{desc:'PORCA',saldo:4,min:10,un:'UN'},
+  '8T4121':{desc:'ARRUELA',saldo:6,min:20,un:'UN'}
+ };
+ o.os={
+  '00A703299401':{os:'00A703299401',reserva:'7117482',filial:'00A7',total:2,volumes:{
+    '00A7000711748200100001':{vol:'001/002',tipo:'Parcial',status:'conferido',recebidoEm:t(1,9,40),recebidoPor:'Demo',itens:[{pn:'5854562.000',desc:'BOMBA',prev:1,receb:1}]},
+    '00A7000711748200100002':{vol:'002/002',tipo:'Completo',status:'pendente',itens:[{pn:'3268116.000',desc:'FUSIVEL',prev:1,receb:0},{pn:'7M8485.000',desc:'ANEL',prev:1,receb:0},{pn:'5K9090.000',desc:'ANEL',prev:1,receb:0}]}}},
+  '00A703299387':{os:'00A703299387',reserva:'7117390',filial:'00A7',total:2,volumes:{
+    '00A7000711739000100001':{vol:'001/002',tipo:'Parcial',status:'conferido',recebidoEm:t(6,8,15),recebidoPor:'Demo',itens:[{pn:'1R0750',desc:'FILTRO COMBUSTIVEL',prev:4,receb:4}]},
+    '00A7000711739000100002':{vol:'002/002',tipo:'Completo',status:'conferido',recebidoEm:t(5,10,5),recebidoPor:'Demo',itens:[{pn:'1R1808',desc:'FILTRO OLEO',prev:4,receb:4}]}}},
+  '00A703299380':{os:'00A703299380',reserva:'7117365',filial:'00A7',total:1,volumes:{
+    '00A7000711736500100001':{vol:'001/001',tipo:'Completo',status:'pendente',itens:[{pn:'326-1643',desc:'FILTRO AR',prev:2,receb:0},{pn:'9X7564',desc:'VEDACAO',prev:6,receb:0}]}}}
+ };
+ var m=[[6,8,20,'Entrada','1R0750','FILTRO COMBUSTIVEL',4,'00A703299387','00A7000711739000100001'],[5,10,9,'Entrada','1R1808','FILTRO OLEO',4,'00A703299387','00A7000711739000100002'],
+ [4,14,0,'Saída','1R0750','FILTRO COMBUSTIVEL',2,'00A703299387','',],[3,9,30,'Saída','1R1808','FILTRO OLEO',1,'00A703299387',''],[2,15,30,'Saída','5854562.000','BOMBA',1,'00A703299380',''],
+ [1,9,45,'Entrada','5854562.000','BOMBA',1,'00A703299401','00A7000711748200100001'],[0,8,10,'Saída','8T4121','ARRUELA',4,'00A703299401','']];
+ m.forEach(function(r){o.movs.push({id:uid(),tipo:r[3],pn:r[4],desc:r[5],qtd:r[6],os:r[7],vol:r[8],tecnico:r[3]==='Saída'?'João Silva':'',equip:r[3]==='Saída'?'794-AC-123':'',user:'Demo',ts:t(r[0],r[1],r[2])})});
+ return o;
+}
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}if(!db||!db.os)db=demo();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Não foi possível salvar no aparelho',true)}}
+function op(){return db.operator||'Operador'}
+
+/* ---------- UI helpers ---------- */
+var tt;function toast(msg,err){var t=$('#toast');t.textContent=msg;t.className='on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(function(){t.className=err?'err':''},2600)}
+function openSheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('on');$('#ov').classList.add('on')}
+function closeOv(){$('#sheet').classList.remove('on');$('#drawer').classList.remove('on');$('#ov').classList.remove('on')}
+function ask(title,msg,okTxt,cb,cancelTxt){openSheet('<h3>'+esc(title)+'</h3><p class="note" style="font-size:14px">'+msg+'</p><button class="btn y" id="askOk">'+esc(okTxt||'Confirmar')+'</button><button class="btn w" id="askNo">'+esc(cancelTxt||'Cancelar')+'</button>');$('#askOk').onclick=function(){closeOv();cb&&cb()};$('#askNo').onclick=closeOv}
+function beep(){try{navigator.vibrate&&navigator.vibrate(120);var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var a=new A(),o=a.createOscillator(),g=a.createGain();o.frequency.value=1250;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},120)}catch(e){}}
+
+/* ---------- NAV ---------- */
+var stack=['home'],cur='home',ctx={};
+function show(id){$$('.screen').forEach(function(s){s.classList.toggle('on',s.id==='s-'+id)});cur=id;window.scrollTo(0,0);if(id!=='scan')stopCam();render(id)}
+function go(id,opts){closeOv();if(opts)Object.assign(ctx,opts);if(id==='scan'&&!(opts&&opts.mode))ctx.mode='volume';if(id==='home'){stack=['home'];show('home');return}
+ if(stack[stack.length-1]!==id){stack.push(id);try{history.pushState({s:id},'')}catch(e){}}show(id)}
+function back(){if(stack.length>1){stack.pop();show(stack[stack.length-1])}else show('home')}
+window.addEventListener('popstate',function(){if($('#sheet').classList.contains('on')||$('#drawer').classList.contains('on')){closeOv();return}if(stack.length>1)back()});
+function render(id){var f={home:rHome,rec:rRec,pend:rPend,conf:rConf,os:rOs,stock:rStock,deliver:rDeliver,hist:rHist,kpi:rKpi,scan:startScan}[id];f&&f()}
+
+/* ---------- STATUS ---------- */
+function volsOf(o){return Object.keys(o.volumes).map(function(k){var v=o.volumes[k];v.code=k;return v}).sort(function(a,b){return a.vol<b.vol?-1:1})}
+function osStat(o){var vs=volsOf(o),tot=Math.max(o.total||0,vs.length),rec=vs.filter(function(v){return v.status!=='pendente'}).length;return {tot:tot,rec:rec,pct:tot?Math.round(rec/tot*100):0,st:rec===0?'Aguardando':rec>=tot?'Concluída':'Parcial'}}
+function pendConf(){var r=[];Object.keys(db.os).forEach(function(k){volsOf(db.os[k]).forEach(function(v){if(v.status==='recebido')r.push({os:k,v:v})})});return r}
+function belowMin(){return Object.keys(db.stock).filter(function(p){var s=db.stock[p];return num(s.saldo)<num(s.min)})}
+
+/* ---------- HOME ---------- */
+function rHome(){$('#opLbl').textContent='Operador: '+op()+(db.demo?' · dados de demonstração':'');var n=pendConf().length,b=$('#bdgConf');b.hidden=!n;b.textContent=n}
+
+/* ---------- PARSE QR ---------- */
+function findVol(code){code=String(code).trim().toUpperCase();for(var k in db.os){var o=db.os[k];for(var c in o.volumes){if(c.toUpperCase()===code)return {os:k,code:c}}}return null}
+function parseItems(s){if(!s)return [];return String(s).split('|').map(function(x){var p=x.split('*');if(p.length<2)p=x.split(':');var pn=(p[0]||'').trim();if(!pn)return null;var q=p.length>=3?num(p[2]):num(p[1]);var desc=p.length>=3?p[1]:((db.stock[pn]||{}).desc||'');return {pn:pn,desc:(desc||'').trim().toUpperCase(),prev:q||1,receb:0}}).filter(Boolean)}
+function parseVolume(txt){
+ txt=String(txt||'').trim();if(!txt)return null;var r={raw:txt};
+ if(txt.charAt(0)==='{'){try{var j=JSON.parse(txt);r.code=j.codigo||j.volumeCode||j.vol_code||j.code;r.os=j.os||j.ordem;r.reserva=j.reserva;r.filial=j.filial||j.centro;r.vol=j.volume||j.vol;r.tipo=j.tipo||j.fornecimento;r.itens=(j.itens||[]).map(function(i){return {pn:String(i.pn||i.codigo),desc:String(i.desc||i.descricao||'').toUpperCase(),prev:num(i.qtd||i.quantidade||1),receb:0}});return r}catch(e){}}
+ if(/[=]/.test(txt)&&/[;\n]/.test(txt)){var kv={};txt.split(/[;\n]/).forEach(function(p){var i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim().toUpperCase()]=p.slice(i+1).trim()});
+  r.code=kv.COD||kv.VOLCOD||kv.CODIGO||kv.VOL;r.os=kv.OS;r.reserva=kv.RES||kv.RESERVA;r.filial=kv.FIL||kv.FILIAL||kv.CENTRO;r.vol=kv.V||kv.VOLUME;r.tipo=kv.TIPO;r.itens=parseItems(kv.ITENS);return r}
+ r.code=txt;var f=findVol(txt);if(f){r.known=f;return r}
+ r.unknown=true;
+ if(/^[0-9A-Z]{4}\d{18}$/i.test(txt)){r.filial=txt.slice(0,4).toUpperCase();r.reserva=String(parseInt(txt.slice(4,14),10));r.inferred=true}
+ return r;
+}
+function upsertVolume(r){
+ if(r.known)return r.known;
+ var osn=(r.os||'').trim();if(!osn||!r.code)return null;
+ var o=db.os[osn];var tot=0,vv=String(r.vol||'');var m=vv.match(/(\d+)\s*\/\s*(\d+)/);if(m)tot=parseInt(m[2],10);
+ if(!o)o=db.os[osn]={os:osn,reserva:r.reserva||'',filial:r.filial||'',total:tot||1,volumes:{}};
+ if(r.reserva&&!o.reserva)o.reserva=r.reserva;if(r.filial&&!o.filial)o.filial=r.filial;if(tot>o.total)o.total=tot;
+ var ex=o.volumes[r.code];
+ if(!ex)o.volumes[r.code]={vol:m?pad3(m[1])+'/'+pad3(m[2]):(vv||pad3(Object.keys(o.volumes).length+1)+'/'+pad3(o.total)),tipo:r.tipo||'—',status:'pendente',itens:r.itens||[]};
+ else if((!ex.itens||!ex.itens.length)&&r.itens&&r.itens.length)ex.itens=r.itens;
+ save();return {os:osn,code:r.code};
+}
+
+/* ---------- SCANNER ---------- */
+var cam={stream:null,track:null,run:false,dec:null,torch:false,busy:false};
+var cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function getDecoder(){
+ if(cam.dec)return cam.dec;
+ if('BarcodeDetector' in window){try{var f=await BarcodeDetector.getSupportedFormats();if(f.indexOf('qr_code')>=0){var bd=new BarcodeDetector({formats:['qr_code']});cam.dec=async function(c){var r=await bd.detect(c);return r&&r[0]?r[0].rawValue:null};return cam.dec}}catch(e){}}
+ if(!window.jsQR){var srcs=['vendor/jsQR.js','https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','https://unpkg.com/jsqr@1.4.0/dist/jsQR.js'];for(var i=0;i<srcs.length&&!window.jsQR;i++){try{await loadScript(srcs[i])}catch(e){}}}
+ if(window.jsQR){cam.dec=async function(c){var d=c.getContext('2d').getImageData(0,0,c.width,c.height);var r=window.jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});return r?r.data:null};return cam.dec}
+ return null;
+}
+function smsg(t){var m=$('#scanMsg');m.innerHTML=t||'';m.style.display=t?'block':'none'}
+async function startScan(){
+ $('#scanTitle').textContent=ctx.mode==='peca'?'Ler Código da Peça':'Receber Pacote';
+ $('#scanHint').textContent=ctx.mode==='peca'?'Leia o QR Code da peça':'Leia o QR Code da etiqueta do volume';
+ smsg('');cam.torch=false;$('#btnTorch').classList.remove('on');
+ var dec=await getDecoder();
+ if(!dec)smsg('Leitor de QR indisponível neste navegador sem internet. Use <b>Digitar código manualmente</b>.');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){smsg('A câmera ao vivo exige abrir o app por um link <b>https://</b>. Use o botão de <b>foto</b> (à direita) para fotografar a etiqueta, ou digite o código.');return}
+ try{
+  cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  if(cur!=='scan'){stopCam();return}
+  var v=$('#vid');v.srcObject=cam.stream;await v.play().catch(function(){});cam.track=cam.stream.getVideoTracks()[0];
+  var caps=cam.track.getCapabilities?cam.track.getCapabilities():{};$('#btnTorch').style.opacity=caps.torch?1:.35;
+  if(dec){cam.run=true;loop()}
+ }catch(e){smsg((e&&e.name==='NotAllowedError')?'Permissão da câmera negada. Libere nas configurações do navegador ou use o botão de <b>foto</b>.':'Não foi possível abrir a câmera ('+esc(e&&e.name||'erro')+'). Use o botão de <b>foto</b> ou digite o código.')}
+}
+function stopCam(){cam.run=false;if(cam.stream){cam.stream.getTracks().forEach(function(t){t.stop()});cam.stream=null;cam.track=null}var v=$('#vid');if(v)v.srcObject=null}
+async function grab(){var v=$('#vid');if(!v.videoWidth)return null;var w=v.videoWidth,h=v.videoHeight,s=Math.min(1,960/Math.max(w,h));cv.width=Math.round(w*s);cv.height=Math.round(h*s);cx.drawImage(v,0,0,cv.width,cv.height);try{return await cam.dec(cv)}catch(e){return null}}
+async function loop(){while(cam.run){if(!cam.busy){cam.busy=true;var r=await grab();cam.busy=false;if(r&&cam.run){cam.run=false;onCode(r);return}}await new Promise(function(r){setTimeout(r,140)})}}
+async function decodeFile(file){
+ var dec=await getDecoder();if(!dec){toast('Leitor de QR indisponível. Digite o código.',true);return}
+ var url=URL.createObjectURL(file),img=new Image();
+ img.onload=async function(){var sizes=[1600,1000,700],res=null;for(var i=0;i<sizes.length&&!res;i++){var s=Math.min(1,sizes[i]/Math.max(img.width,img.height));cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cx.drawImage(img,0,0,cv.width,cv.height);try{res=await dec(cv)}catch(e){}}URL.revokeObjectURL(url);if(res)onCode(res);else toast('QR Code não encontrado na foto. Tente aproximar e focar.',true)};
+ img.onerror=function(){toast('Imagem inválida',true)};img.src=url;
+}
+function onCode(txt){
+ beep();stopCam();
+ if(ctx.mode==='peca'){var pn=String(txt).trim();var m=pn.match(/(?:^|[;\n])\s*(?:PN|COD|CODIGO)\s*=\s*([^;\n]+)/i);if(m)pn=m[1].trim();else if(pn.charAt(0)==='{'){try{var j=JSON.parse(pn);pn=j.pn||j.codigo||pn}catch(e){}}
+  stack.pop();show('deliver');$('#dPn').value=pn;fillPart();return}
+ var r=parseVolume(txt);if(!r){toast('Código vazio',true);startScan();return}
+ ctx.parsed=r;var ref=upsertVolume(r);ctx.ref=ref;stack.pop();stack.push('rec');show('rec');
+}
+function manualEntry(){
+ var peca=ctx.mode==='peca';
+ openSheet('<h3>'+(peca?'Código da peça':'Código do volume')+'</h3><p class="note">'+(peca?'Digite o PN.':'Digite o código da etiqueta (ou cole o conteúdo do QR).')+'</p><input class="in" id="manIn" autocapitalize="characters"><button class="btn y" id="manOk">Continuar</button><button class="btn w" id="manNo">Cancelar</button>');
+ setTimeout(function(){$('#manIn').focus()},250);$('#manNo').onclick=closeOv;$('#manOk').onclick=function(){var v=$('#manIn').value.trim();if(!v){toast('Informe o código',true);return}closeOv();onCode(v)};
+}
+
+/* ---------- RECEBIMENTO ---------- */
+function row(ic,l,v){return '<div class="row">'+IC[ic]+'<div><div class="lbl">'+l+'</div><div class="val">'+esc(v||'—')+'</div></div></div>'}
+function rRec(){
+ var b=$('#recBody'),r=ctx.parsed||{},ref=ctx.ref;
+ if(!ref){
+  b.innerHTML='<div class="banner b-warn">'+IC.warn+'<div>Volume não cadastrado<div style="font-weight:400;font-size:13px">Complete os dados para registrar o recebimento.</div></div></div>'+
+  '<div class="card">'+row('code','Código do Volume',r.code)+'</div>'+
+  '<label class="f">Ordem de Serviço <i>*</i></label><input class="in" id="nOs" autocapitalize="characters">'+
+  '<label class="f">Reserva</label><input class="in" id="nRes" inputmode="numeric" value="'+esc(r.reserva||'')+'">'+
+  '<label class="f">Filial / Centro</label><input class="in" id="nFil" value="'+esc(r.filial||'')+'">'+
+  '<div class="inrow" style="gap:10px"><div style="flex:1"><label class="f">Volume nº <i>*</i></label><input class="in" id="nV" type="number" min="1" value="1"></div><div style="flex:1"><label class="f">de (total) <i>*</i></label><input class="in" id="nT" type="number" min="1" value="1"></div></div>'+
+  '<label class="f">Tipo de Fornecimento</label><select class="in" id="nTp"><option>Completo</option><option>Parcial</option></select>'+
+  (r.inferred?'<p class="note">Filial e reserva sugeridas a partir da estrutura do código — confirme antes de salvar.</p>':'')+
+  '<button class="btn y" id="nSave">Registrar e Confirmar Recebimento</button>';
+  $('#nSave').onclick=function(){var os=$('#nOs').value.trim().toUpperCase(),v=parseInt($('#nV').value,10),t=parseInt($('#nT').value,10);if(!os){toast('Informe a OS',true);return}if(!(v>=1&&t>=1&&v<=t)){toast('Volume inválido',true);return}
+   r.os=os;r.reserva=$('#nRes').value.trim();r.filial=$('#nFil').value.trim().toUpperCase();r.vol=pad3(v)+'/'+pad3(t);r.tipo=$('#nTp').value;ctx.ref=upsertVolume(r);confirmRec()};
+  return;
+ }
+ var o=db.os[ref.os],v=o.volumes[ref.code],done=v.status!=='pendente';
+ b.innerHTML=(done?'<div class="banner b-warn">'+IC.warn+'<div>Volume já recebido<div style="font-weight:400;font-size:13px">'+fmt(v.recebidoEm)+' por '+esc(v.recebidoPor||'—')+'</div></div></div>':'<div class="banner b-ok">'+IC.qr+'Volume identificado</div>')+
+ '<div class="card">'+row('code','Código do Volume',ref.code)+row('os','Ordem de Serviço',o.os)+row('res','Reserva',o.reserva)+row('pin','Filial / Centro',o.filial)+row('box','Volume',v.vol)+row('truck','Tipo de Fornecimento',v.tipo)+'</div>'+
+ (v.itens&&v.itens.length?'<div class="note" style="margin:-4px 2px 6px">'+v.itens.length+' item(ns) previsto(s) neste volume</div>':'')+
+ (done?(v.status==='recebido'?'<button class="btn y" id="rConf">Conferir Materiais</button>':'<button class="btn w" id="rOs">Ver OS</button>'):'<button class="btn y" id="rOk">Confirmar Recebimento</button>');
+ if($('#rOk'))$('#rOk').onclick=confirmRec;
+ if($('#rConf'))$('#rConf').onclick=function(){go('conf')};
+ if($('#rOs'))$('#rOs').onclick=function(){go('os');osDetail(ref.os)};
+}
+function confirmRec(){var ref=ctx.ref,o=db.os[ref.os],v=o.volumes[ref.code];v.status='recebido';v.recebidoEm=now();v.recebidoPor=op();save();
+ $('#okTxt').innerHTML='O volume <b>'+esc(v.vol)+'</b> da OS <b>'+esc(o.os)+'</b> foi registrado com sucesso.';stack=['home','ok'];show('ok')}
+
+/* ---------- CONFERÊNCIA ---------- */
+function rPend(){var l=pendConf(),el=$('#pendList');if(!l.length){el.innerHTML='<div class="empty">Nenhum volume aguardando conferência.<br><button class="btn y" data-go="scan" style="max-width:240px;margin:14px auto 0">Receber Pacote</button></div>';return}
+ el.innerHTML=l.map(function(x){return '<div class="li" data-os="'+esc(x.os)+'" data-c="'+esc(x.v.code)+'"><div class="m"><div class="t">OS '+esc(x.os)+'</div><div class="s">Volume '+esc(x.v.vol)+' · '+(x.v.itens||[]).length+' itens · recebido '+fmt(x.v.recebidoEm)+'</div></div>'+IC.chev+'</div>'}).join('');
+ $$('.li',el).forEach(function(li){li.onclick=function(){ctx.ref={os:li.dataset.os,code:li.dataset.c};go('conf')}})}
+function rConf(){
+ var ref=ctx.ref,b=$('#confBody');if(!ref||!db.os[ref.os]){b.innerHTML='<div class="empty">Selecione um volume.</div>';return}
+ var o=db.os[ref.os],v=o.volumes[ref.code];if(!v.itens)v.itens=[];
+ if(v.status==='recebido')v.itens.forEach(function(i){if(i._t==null){i.receb=i.prev;i._t=1}});
+ var ro=v.status==='conferido';
+ b.innerHTML='<div class="card" style="padding:14px"><div class="hd"><div class="val">OS: '+esc(o.os)+'</div><span class="tag '+(ro?'tg-ok':'tg-y')+'">'+(ro?'Conferido':'Em conferência')+'</span></div><div class="sub"><span>Reserva: '+esc(o.reserva||'—')+'</span><span>Volume: '+esc(v.vol)+'</span></div></div>'+
+ '<div class="sec">Itens do Volume (<span id="cN">'+v.itens.length+'</span>)</div><div class="card" id="cItems"></div>'+
+ (ro?'':'<button class="btn w" id="cAdd">+ Adicionar item não previsto</button><button class="btn y" id="cFin">Finalizar Conferência</button>');
+ drawItems(v,ro);
+ if(!ro){$('#cAdd').onclick=function(){addItem(v)};$('#cFin').onclick=function(){finish(o,v)}}
+}
+function drawItems(v,ro){var el=$('#cItems');if(!v.itens.length){el.innerHTML='<div class="empty">Sem itens previstos. Adicione os itens recebidos.</div>';return}
+ el.innerHTML=v.itens.map(function(it,i){var st=num(it.receb)===num(it.prev)?'ok':(num(it.receb)>0||it.prev===0?'wa':'no');
+  return '<div class="itm"><div class="dot '+(st==='ok'?'ok':st==='wa'?'wa':'no')+'">'+(st==='ok'?IC.check:IC.bang)+'</div><div class="m"><div class="t">'+esc(it.pn)+'</div><div class="s">'+esc(it.desc||'—')+'</div></div><div class="stp"><div class="pv">Prev.: '+num(it.prev)+'</div><input type="number" inputmode="numeric" min="0" step="1" data-i="'+i+'" value="'+num(it.receb)+'" '+(ro?'disabled':'')+' aria-label="Recebido"></div></div>'}).join('');
+ $$('input',el).forEach(function(inp){inp.oninput=function(){var n=Math.max(0,Math.floor(num(inp.value)));v.itens[inp.dataset.i].receb=n;save();var it=v.itens[inp.dataset.i],d=inp.closest('.itm').querySelector('.dot');var ok=n===num(it.prev);d.className='dot '+(ok?'ok':'wa');d.innerHTML=ok?IC.check:IC.bang};inp.onfocus=function(){inp.select()}})}
+function addItem(v){openSheet('<h3>Adicionar item</h3><label class="f">Código da peça <i>*</i></label><input class="in" id="aPn" list="pnList" autocapitalize="characters"><label class="f">Descrição</label><input class="in" id="aDs" autocapitalize="characters"><label class="f">Quantidade recebida <i>*</i></label><input class="in" id="aQ" type="number" min="1" value="1"><button class="btn y" id="aOk">Adicionar</button><button class="btn w" id="aNo">Cancelar</button>');
+ fillPnList();$('#aPn').oninput=function(){var s=db.stock[$('#aPn').value.trim()];if(s)$('#aDs').value=s.desc};$('#aNo').onclick=closeOv;
+ $('#aOk').onclick=function(){var pn=$('#aPn').value.trim(),q=Math.floor(num($('#aQ').value));if(!pn||q<1){toast('Informe código e quantidade',true);return}v.itens.push({pn:pn,desc:$('#aDs').value.trim().toUpperCase(),prev:0,receb:q,extra:true,_t:1});save();closeOv();rConf()}}
+function finish(o,v){var div=v.itens.filter(function(i){return num(i.receb)!==num(i.prev)});
+ var go2=function(){var ts=now();v.itens.forEach(function(i){var q=num(i.receb);if(q>0){if(!db.stock[i.pn])db.stock[i.pn]={desc:i.desc||'',saldo:0,min:0,un:'UN'};db.stock[i.pn].saldo=num(db.stock[i.pn].saldo)+q;if(!db.stock[i.pn].desc&&i.desc)db.stock[i.pn].desc=i.desc;
+   db.movs.push({id:uid(),tipo:'Entrada',pn:i.pn,desc:i.desc||db.stock[i.pn].desc,qtd:q,os:o.os,vol:v.code,tecnico:'',equip:'',user:op(),ts:ts})}delete i._t});
+  v.status='conferido';v.conferidoEm=ts;v.conferidoPor=op();v.divergencias=div.map(function(i){return {pn:i.pn,prev:i.prev,receb:i.receb}});save();
+  toast(div.length?'Conferência finalizada com '+div.length+' divergência(s)':'Conferência finalizada · estoque atualizado');stack=['home','os'];show('os');osDetail(o.os)};
+ if(!v.itens.length){toast('Adicione ao menos um item',true);return}
+ if(div.length)ask('Divergência encontrada',div.length+' item(ns) com quantidade recebida diferente da prevista:<br><br>'+div.map(function(i){return '<b>'+esc(i.pn)+'</b> — prev. '+num(i.prev)+' / receb. '+num(i.receb)}).join('<br>')+'<br><br>Finalizar assim mesmo? A divergência ficará registrada.','Finalizar com divergência',go2);
+ else go2()}
+
+/* ---------- OS ---------- */
+var osF='all';
+function rOs(){var q=$('#osQ').value.trim().toUpperCase(),el=$('#osList');
+ var list=Object.keys(db.os).map(function(k){return db.os[k]}).filter(function(o){var s=osStat(o);if(osF!=='all'&&s.st!==osF)return false;if(!q)return true;return (o.os+' '+o.reserva+' '+Object.keys(o.volumes).join(' ')).toUpperCase().indexOf(q)>=0}).sort(function(a,b){return a.os<b.os?1:-1});
+ if(!list.length){el.innerHTML='<div class="empty">Nenhuma OS encontrada.</div>';return}
+ el.innerHTML=list.map(function(o){var s=osStat(o),tg=s.st==='Concluída'?'tg-ok':s.st==='Parcial'?'tg-y':'tg-g';
+  return '<div class="li" data-os="'+esc(o.os)+'"><div class="m"><div class="hd"><div class="t">'+esc(o.os)+'</div><span class="tag '+tg+'">'+s.st+'</span></div><div class="s">Reserva: '+esc(o.reserva||'—')+'</div><div class="s">Volumes: '+s.rec+' de '+s.tot+' recebidos</div><div class="pr"><div class="prog"><b class="'+(s.pct>=100?'full':'')+'" style="width:'+s.pct+'%"></b></div><span>'+s.pct+'%</span></div></div>'+IC.chev+'</div>'}).join('');
+ $$('.li',el).forEach(function(li){li.onclick=function(){osDetail(li.dataset.os)}})}
+function osDetail(k){var o=db.os[k];if(!o)return;var s=osStat(o),vs=volsOf(o);
+ var h='<h3>OS '+esc(o.os)+'</h3><div class="note">Reserva '+esc(o.reserva||'—')+' · Filial '+esc(o.filial||'—')+' · '+s.rec+' de '+s.tot+' volumes recebidos</div><div style="margin-top:12px">';
+ vs.forEach(function(v){var tg=v.status==='conferido'?'<span class="tag tg-ok">Conferido</span>':v.status==='recebido'?'<span class="tag tg-y">Recebido</span>':'<span class="tag tg-g">Aguardando</span>';
+  h+='<div class="card" style="border:1px solid #eee"><div style="padding:12px 14px"><div class="hd"><b>Volume '+esc(v.vol)+'</b>'+tg+'</div><div class="note" style="word-break:break-all">'+esc(v.code)+(v.recebidoEm?'<br>Recebido '+fmt(v.recebidoEm)+' · '+esc(v.recebidoPor||''):'')+(v.conferidoEm?'<br>Conferido '+fmt(v.conferidoEm)+' · '+esc(v.conferidoPor||''):'')+'</div>'+
+  ((v.itens||[]).length?'<div class="note" style="margin-top:6px">'+v.itens.map(function(i){return esc(i.pn)+' '+esc(i.desc)+' — prev. '+num(i.prev)+(v.status==='conferido'?' / receb. '+num(i.receb):'')}).join('<br>')+'</div>':'')+
+  (v.divergencias&&v.divergencias.length?'<div class="tag tg-r" style="display:inline-block;margin-top:6px">'+v.divergencias.length+' divergência(s)</div>':'')+
+  (v.status==='recebido'?'<button class="btn y" data-cf="'+esc(v.code)+'">Conferir</button>':'')+(v.status==='pendente'?'<button class="btn w" data-rc="'+esc(v.code)+'">Receber sem QR</button>':'')+'</div></div>'});
+ h+='</div><button class="btn w" id="odX">Fechar</button>';openSheet(h);$('#odX').onclick=closeOv;
+ $$('[data-cf]',$('#sheet')).forEach(function(b){b.onclick=function(){ctx.ref={os:k,code:b.dataset.cf};go('conf')}});
+ $$('[data-rc]',$('#sheet')).forEach(function(b){b.onclick=function(){ctx.parsed={code:b.dataset.rc};ctx.ref={os:k,code:b.dataset.rc};go('rec')}})}
+
+/* ---------- ESTOQUE ---------- */
+var stF='all';
+function rStock(){var q=$('#stQ').value.trim().toUpperCase(),el=$('#stList');
+ var l=Object.keys(db.stock).filter(function(p){var s=db.stock[p];if(stF==='crit'&&!(num(s.saldo)<num(s.min)))return false;return !q||(p+' '+s.desc).toUpperCase().indexOf(q)>=0}).sort();
+ if(!l.length){el.innerHTML='<div class="empty">Nenhuma peça encontrada.</div>';return}
+ el.innerHTML=l.map(function(p){var s=db.stock[p],c=num(s.saldo)<num(s.min);return '<div class="li" data-p="'+esc(p)+'">'+IC.part+'<div class="m"><div class="t">'+esc(p)+'</div><div class="s">'+esc(s.desc||'—')+'</div></div><div style="text-align:right"><div style="font-weight:800;'+(c?'color:var(--err)':'')+'">Saldo: '+num(s.saldo)+' <small style="font-weight:400;color:#777">'+esc(s.un||'UN')+'</small></div><div class="s">Mín: '+num(s.min)+'</div></div>'+IC.chev+'</div>'}).join('');
+ $$('.li',el).forEach(function(li){li.onclick=function(){partDetail(li.dataset.p)}})}
+function partDetail(p){var s=db.stock[p],mv=db.movs.filter(function(m){return m.pn===p}).sort(function(a,b){return a.ts<b.ts?1:-1}).slice(0,6);
+ openSheet('<h3>'+esc(p)+'</h3><div class="note">'+esc(s.desc)+'</div><div class="kpis" style="margin-top:12px"><div class="kpi"><div class="l">Saldo</div><div class="v">'+num(s.saldo)+'</div></div><div class="kpi"><div class="l">Mínimo</div><div class="v">'+num(s.min)+'</div></div></div>'+
+ '<label class="f">Descrição</label><input class="in" id="pDs" value="'+esc(s.desc)+'"><label class="f">Estoque mínimo</label><input class="in" id="pMin" type="number" min="0" value="'+num(s.min)+'">'+
+ '<button class="btn k" id="pSave">Salvar</button><button class="btn y" id="pDel">Entregar esta peça</button><button class="btn w" id="pAdj">Ajuste de inventário</button>'+
+ '<div class="sec" style="margin-top:16px">Últimas movimentações</div>'+(mv.length?mv.map(function(m){return '<div class="note">'+fmt(m.ts)+' · <b style="color:'+(m.tipo==='Entrada'?'var(--ok)':'var(--err)')+'">'+m.tipo+'</b> '+num(m.qtd)+' · OS '+esc(m.os||'—')+' · '+esc(m.user)+'</div>'}).join(''):'<div class="note">Sem movimentações.</div>'));
+ $('#pSave').onclick=function(){s.desc=$('#pDs').value.trim().toUpperCase();s.min=Math.max(0,num($('#pMin').value));save();closeOv();rStock();toast('Peça atualizada')};
+ $('#pDel').onclick=function(){closeOv();go('deliver');$('#dPn').value=p;fillPart()};
+ $('#pAdj').onclick=function(){openSheet('<h3>Ajuste de inventário</h3><div class="note">'+esc(p)+' · saldo atual '+num(s.saldo)+'</div><label class="f">Saldo contado <i>*</i></label><input class="in" id="ajQ" type="number" min="0" value="'+num(s.saldo)+'"><label class="f">Motivo <i>*</i></label><input class="in" id="ajM" placeholder="Ex.: inventário mensal"><button class="btn y" id="ajOk">Registrar ajuste</button><button class="btn w" id="ajNo">Cancelar</button>');
+  $('#ajNo').onclick=closeOv;$('#ajOk').onclick=function(){var n=Math.max(0,Math.floor(num($('#ajQ').value))),mo=$('#ajM').value.trim();if(!mo){toast('Informe o motivo',true);return}var d=n-num(s.saldo);if(d===0){closeOv();return}
+   db.movs.push({id:uid(),tipo:d>0?'Entrada':'Saída',pn:p,desc:s.desc,qtd:Math.abs(d),os:'AJUSTE',vol:'',tecnico:'',equip:'',obs:'Ajuste de inventário: '+mo,user:op(),ts:now()});s.saldo=n;save();closeOv();rStock();toast('Ajuste registrado')}}}
+function newPart(){openSheet('<h3>Nova peça</h3><label class="f">Código <i>*</i></label><input class="in" id="nPn" autocapitalize="characters"><label class="f">Descrição <i>*</i></label><input class="in" id="nDs" autocapitalize="characters"><label class="f">Saldo inicial</label><input class="in" id="nSl" type="number" min="0" value="0"><label class="f">Mínimo</label><input class="in" id="nMn" type="number" min="0" value="0"><button class="btn y" id="nOk">Cadastrar</button><button class="btn w" id="nNo">Cancelar</button>');
+ $('#nNo').onclick=closeOv;$('#nOk').onclick=function(){var p=$('#nPn').value.trim(),d=$('#nDs').value.trim().toUpperCase(),sl=Math.max(0,Math.floor(num($('#nSl').value)));if(!p||!d){toast('Informe código e descrição',true);return}if(db.stock[p]){toast('Código já cadastrado',true);return}
+  db.stock[p]={desc:d,saldo:sl,min:Math.max(0,num($('#nMn').value)),un:'UN'};if(sl>0)db.movs.push({id:uid(),tipo:'Entrada',pn:p,desc:d,qtd:sl,os:'SALDO INICIAL',vol:'',tecnico:'',equip:'',user:op(),ts:now()});save();closeOv();rStock();toast('Peça cadastrada')}}
+
+/* ---------- ENTREGA ---------- */
+function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
+function fillPnList(){$('#pnList').innerHTML=Object.keys(db.stock).map(function(p){return '<option value="'+esc(p)+'">'+esc(db.stock[p].desc)+'</option>'}).join('')}
+function rDeliver(){fillPnList();var sa=db.movs.filter(function(m){return m.tipo==='Saída'});
+ $('#tecList').innerHTML=uniq(sa.map(function(m){return m.tecnico})).map(function(x){return '<option value="'+esc(x)+'">'}).join('');
+ $('#eqList').innerHTML=uniq(sa.map(function(m){return m.equip})).map(function(x){return '<option value="'+esc(x)+'">'}).join('');
+ $('#osDl').innerHTML=Object.keys(db.os).map(function(x){return '<option value="'+esc(x)+'">'}).join('');fillPart()}
+function fillPart(){var p=$('#dPn').value.trim(),s=db.stock[p];$('#dDesc').value=s?s.desc:(p?'Peça não cadastrada':'');$('#dSaldo').value=s?num(s.saldo)+' '+(s.un||'UN'):''}
+function deliver(e){e.preventDefault();var p=$('#dPn').value.trim(),s=db.stock[p],q=Math.floor(num($('#dQtd').value)),t=$('#dTec').value.trim(),eq=$('#dEq').value.trim().toUpperCase(),os=$('#dOs').value.trim().toUpperCase();
+ if(!s){toast('Peça não encontrada no estoque',true);return}if(q<1){toast('Quantidade inválida',true);return}if(q>num(s.saldo)){toast('Saldo insuficiente ('+num(s.saldo)+')',true);return}if(!t||!eq||!os){toast('Preencha todos os campos obrigatórios',true);return}
+ ask('Confirmar entrega','<b>'+q+'×</b> '+esc(p)+' – '+esc(s.desc)+'<br>Para: '+esc(t)+'<br>Equipamento: '+esc(eq)+'<br>OS: '+esc(os),'Confirmar Entrega',function(){
+  s.saldo=num(s.saldo)-q;db.movs.push({id:uid(),tipo:'Saída',pn:p,desc:s.desc,qtd:q,os:os,vol:'',tecnico:t,equip:eq,user:op(),ts:now()});save();
+  toast('Entrega registrada · saldo '+num(s.saldo)+(num(s.saldo)<num(s.min)?' (abaixo do mínimo)':''));$('#dPn').value='';$('#dQtd').value=1;fillPart()})}
+
+/* ---------- HISTÓRICO ---------- */
+var hF='all';
+function rHist(){var q=$('#hQ').value.trim().toUpperCase(),el=$('#hList');
+ var l=db.movs.filter(function(m){if(hF!=='all'&&m.tipo!==hF)return false;return !q||[m.pn,m.desc,m.os,m.vol,m.user,m.tecnico,m.equip].join(' ').toUpperCase().indexOf(q)>=0}).sort(function(a,b){return a.ts<b.ts?1:-1});
+ if(!l.length){el.innerHTML='<div class="empty">Nenhuma movimentação.</div>';return}
+ el.innerHTML=l.slice(0,300).map(function(m){var i=m.tipo==='Entrada';return '<div class="mv"><div class="arr '+(i?'in':'out')+'">'+(i?IC.up:IC.down)+'</div><div class="m"><div class="t '+(i?'in':'out')+'">'+m.tipo+'<span class="d">'+fmt(m.ts)+'</span></div><div class="s">'+esc(m.pn)+' – '+esc(m.desc)+'</div><div class="s">OS: '+esc(m.os||'—')+' &nbsp;|&nbsp; Qtd: '+num(m.qtd)+'</div><div class="u">'+esc(m.user||'')+(m.tecnico?' → '+esc(m.tecnico):'')+(m.equip?' · '+esc(m.equip):'')+(m.obs?' · '+esc(m.obs):'')+'</div></div></div>'}).join('')}
+
+/* ---------- INDICADORES ---------- */
+function rKpi(){var d=parseInt($('#kPer').value,10),from=d?Date.now()-d*864e5:0;
+ var mv=db.movs.filter(function(m){return new Date(m.ts).getTime()>=from}),vols=[],oss={};
+ Object.keys(db.os).forEach(function(k){volsOf(db.os[k]).forEach(function(v){if(v.recebidoEm&&new Date(v.recebidoEm).getTime()>=from){vols.push(v);oss[k]=1}})});
+ var ent=mv.filter(function(m){return m.tipo==='Entrada'}).reduce(function(a,m){return a+num(m.qtd)},0),sai=mv.filter(function(m){return m.tipo==='Saída'}).reduce(function(a,m){return a+num(m.qtd)},0);
+ $('#kpis').innerHTML='<div class="kpi">'+IC.kOs+'<div class="l">OS Recebidas</div><div class="v">'+Object.keys(oss).length+'</div></div><div class="kpi">'+IC.kVol+'<div class="l">Volumes Recebidos</div><div class="v">'+vols.length+'</div></div><div class="kpi">'+IC.kIn+'<div class="l">Entradas (qtd)</div><div class="v">'+ent+'</div></div><div class="kpi">'+IC.kOut+'<div class="l">Saídas (qtd)</div><div class="v">'+sai+'</div></div>';
+ var bm=belowMin().length,a=$('#kAlert');a.style.display=bm?'flex':'none';a.innerHTML=IC.warn+'<div style="flex:1"><b>Peças abaixo do mínimo</b><div style="font-size:13px">'+bm+' ite'+(bm===1?'m':'ns')+'</div></div>'+IC.chev;
+ a.onclick=function(){stF='crit';$$('#stChips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.f==='crit')});go('stock')};
+ var days=d||Math.max(7,Math.min(90,Math.ceil((Date.now()-Math.min.apply(null,db.movs.map(function(m){return new Date(m.ts).getTime()}).concat([Date.now()])))/864e5)+1));
+ var bins=[],t0=new Date();t0.setHours(0,0,0,0);for(var i=days-1;i>=0;i--){var x=new Date(t0);x.setDate(x.getDate()-i);bins.push({d:x,e:0,s:0})}
+ mv.forEach(function(m){var x=new Date(m.ts);x.setHours(0,0,0,0);var idx=Math.round((x-bins[0].d)/864e5);if(idx>=0&&idx<bins.length)bins[idx][m.tipo==='Entrada'?'e':'s']++});
+ var mx=Math.max(1,Math.max.apply(null,bins.map(function(b){return b.e+b.s})));
+ $('#kChart').innerHTML=bins.map(function(b){var lab=b.d.toLocaleDateString('pt-BR')+': '+b.e+' entrada(s), '+b.s+' saída(s)';return '<div class="c" title="'+lab+'"><i class="e" style="height:'+(b.e/mx*100)+'%"></i><i class="s" style="height:'+(b.s/mx*100)+'%"></i></div>'}).join('');
+ var f=function(x){return x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};$('#kAxis').innerHTML='<span>'+f(bins[0].d)+'</span><span>'+f(bins[bins.length-1].d)+'</span>'}
+
+/* ---------- EXPORT ---------- */
+function dl(name,content,type){var b=new Blob([content],{type:type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},500)}
+function csvq(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function stamp(){var d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')}
+function expMov(){var h=['Data','Tipo','Codigo','Descricao','Qtd','OS','Volume','Tecnico','Equipamento','Usuario','Obs'];var r=db.movs.slice().sort(function(a,b){return a.ts<b.ts?-1:1}).map(function(m){return [fmt(m.ts),m.tipo,m.pn,m.desc,num(m.qtd),m.os,m.vol,m.tecnico,m.equip,m.user,m.obs||''].map(csvq).join(';')});dl('movimentacoes_'+stamp()+'.csv','\ufeff'+h.join(';')+'\n'+r.join('\n'),'text/csv;charset=utf-8');closeOv()}
+function expSt(){var r=Object.keys(db.stock).sort().map(function(p){var s=db.stock[p];return [p,s.desc,num(s.saldo),num(s.min),num(s.saldo)<num(s.min)?'ABAIXO DO MINIMO':'OK'].map(csvq).join(';')});dl('estoque_'+stamp()+'.csv','\ufeffCodigo;Descricao;Saldo;Minimo;Status\n'+r.join('\n'),'text/csv;charset=utf-8');closeOv()}
+
+/* ---------- EVENTS ---------- */
+document.addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}if(e.target.closest('[data-home]')){go('home');return}if(e.target.closest('.back')){if(stack.length>1)history.back();else back()}});
+$('#ov').onclick=closeOv;
+$('#btnMenu').onclick=function(){$('#drOp').textContent='Operador: '+op();$('#drawer').classList.add('on');$('#ov').classList.add('on')};
+$('#mOp').onclick=function(){openSheet('<h3>Operador do dispositivo</h3><p class="note">Nome gravado em todas as movimentações deste aparelho.</p><input class="in" id="opIn" value="'+esc(db.operator)+'" placeholder="Nome e sobrenome"><button class="btn y" id="opOk">Salvar</button>');$('#opOk').onclick=function(){db.operator=$('#opIn').value.trim();save();closeOv();rHome();toast('Operador salvo')}};
+$('#mCsv').onclick=expMov;$('#mCsvSt').onclick=expSt;
+$('#mBak').onclick=function(){dl('backup_gestao_pecas_'+stamp()+'.json',JSON.stringify(db,null,1),'application/json');closeOv()};
+$('#mImp').onclick=function(){$('#impFile').click()};
+$('#impFile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);if(!j.os||!j.stock||!j.movs)throw 0;ask('Importar backup','Substituir os dados deste aparelho pelo backup <b>'+esc(f.name)+'</b>?','Importar',function(){db=j;save();go('home');toast('Backup importado')})}catch(e){toast('Arquivo inválido',true)}};r.readAsText(f);this.value=''};
+$('#mDemo').onclick=function(){ask('Dados de demonstração','Substituir os dados atuais pelos dados de demonstração?','Restaurar',function(){var o=db.operator;db=demo();db.operator=o;save();go('home');toast('Demonstração restaurada')})};
+$('#mClr').onclick=function(){ask('Zerar base','Apaga OS, estoque e movimentações deste aparelho para iniciar o uso real. Faça um backup antes, se necessário.','Zerar base',function(){db={demo:false,operator:db.operator,os:{},stock:{},movs:[]};save();go('home');toast('Base zerada')})};
+$('#btnTorch').onclick=async function(){if(!cam.track)return;try{cam.torch=!cam.torch;await cam.track.applyConstraints({advanced:[{torch:cam.torch}]});this.classList.toggle('on',cam.torch)}catch(e){cam.torch=false;toast('Lanterna não suportada neste aparelho',true)}};
+$('#btnShot').onclick=async function(){if(!cam.dec||!cam.track){$('#fileImg').click();return}var r=await grab();if(r){cam.run=false;onCode(r)}else toast('Nenhum QR detectado. Centralize a etiqueta.')};
+$('#btnGal').onclick=function(){$('#fileImg').click()};
+$('#fileImg').onchange=function(){var f=this.files[0];if(f)decodeFile(f);this.value=''};
+$('#btnManual').onclick=manualEntry;
+$('#dScan').onclick=function(){go('scan',{mode:'peca'})};
+$('#dPn').addEventListener('input',fillPart);
+$('#dlvForm').addEventListener('submit',deliver);
+$('#osQ').addEventListener('input',rOs);$('#stQ').addEventListener('input',rStock);$('#hQ').addEventListener('input',rHist);$('#kPer').addEventListener('change',rKpi);
+$('#btnAddPart').onclick=newPart;
+function chips(sel,set,fn){$$(sel+' .chip').forEach(function(c){c.onclick=function(){$$(sel+' .chip').forEach(function(x){x.classList.remove('on')});c.classList.add('on');set(c.dataset.f);fn()}})}
+chips('#osChips',function(v){osF=v},rOs);chips('#stChips',function(v){stF=v},rStock);chips('#hChips',function(v){hF=v},rHist);
+$('#btnGoConf').onclick=function(){go('conf')};
+document.addEventListener('visibilitychange',function(){if(document.hidden)stopCam();else if(cur==='scan')startScan()});
+
+load();try{history.replaceState({s:'home'},'')}catch(e){}show('home');
+if(!db.operator)setTimeout(function(){$('#mOp').click()},400);
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
+window.__app={db:function(){return db},onCode:onCode,go:go};
+})();
+</script>
+</body>
+</html>
